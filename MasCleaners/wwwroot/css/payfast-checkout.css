@@ -1,0 +1,333 @@
+﻿
+/* =========================================================
+   MAS CLEANERS
+   PAYFAST CHECKOUT
+   Mobile-first responsive styling
+   ========================================================= */
+
+.payfast-checkout-page {
+    width: 100%;
+    min-height: 70vh;
+    padding: 28px 14px 45px;
+    background: #f6f8fa;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.payfast-checkout-container {
+    width: 100%;
+    max-width: 580px;
+    margin: 0 auto;
+}
+
+.payfast-checkout-card {
+    width: 100%;
+    padding: 28px 20px;
+    background: #ffffff;
+    border: 1px solid #e1e6eb;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(9, 43, 76, 0.06);
+    text-align: center;
+}
+
+/* =========================================================
+   ICON
+   ========================================================= */
+
+.payfast-checkout-logo {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #e8f8f6;
+    color: #0f9d94;
+    font-size: 1.9rem;
+}
+
+/* =========================================================
+   LABEL AND HEADING
+   ========================================================= */
+
+.payfast-checkout-label {
+    display: inline-block;
+    padding: 7px 12px;
+    margin-bottom: 14px;
+    border-radius: 30px;
+    background: #e8f8f6;
+    color: #07877f;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.payfast-checkout-card h1 {
+    margin: 0 0 12px;
+    color: #092b4c;
+    font-size: 1.65rem;
+    font-weight: 750;
+    line-height: 1.3;
+}
+
+.payfast-checkout-description {
+    max-width: 420px;
+    margin: 0 auto;
+    color: #7d8da1;
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+/* =========================================================
+   COUNTDOWN
+   ========================================================= */
+
+.payfast-redirect-countdown {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: 30px;
+    padding: 17px 14px;
+    background: #f6f8fa;
+    border: 1px solid #e1e6eb;
+    border-radius: 12px;
+    text-align: left;
+}
+
+.countdown-circle {
+    flex-shrink: 0;
+    width: 54px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid #0f9d94;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #0f9d94;
+    font-size: 1.35rem;
+    font-weight: 750;
+}
+
+.countdown-information {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+    .countdown-information strong {
+        color: #092b4c;
+        font-size: 0.87rem;
+        font-weight: 700;
+    }
+
+    .countdown-information span {
+        color: #7d8da1;
+        font-size: 0.78rem;
+        line-height: 1.5;
+    }
+
+/* =========================================================
+   PROGRESS BAR
+   ========================================================= */
+
+.payfast-progress-track {
+    width: 100%;
+    height: 6px;
+    margin: 18px 0 25px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #e8f8f6;
+}
+
+.payfast-progress-bar {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: #0f9d94;
+    transition: width 1s linear;
+}
+
+/* =========================================================
+   CONTINUE BUTTON
+   ========================================================= */
+
+.payfast-continue-btn {
+    width: 100%;
+    min-height: 49px;
+    padding: 13px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: 1px solid #0f9d94;
+    border-radius: 10px;
+    background: #0f9d94;
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+    .payfast-continue-btn:hover {
+        background: #07877f;
+        transform: translateY(-1px);
+    }
+
+    .payfast-continue-btn:focus-visible {
+        outline: 3px solid rgba(15, 157, 148, 0.25);
+        outline-offset: 3px;
+    }
+
+/* =========================================================
+   CHECKOUT NOTE
+   ========================================================= */
+
+.payfast-checkout-note {
+    margin: 17px 0 0;
+    color: #7d8da1;
+    font-size: 0.75rem;
+    line-height: 1.6;
+}
+
+    .payfast-checkout-note i {
+        margin-right: 4px;
+        color: #0f9d94;
+    }
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+
+.payfast-checkout-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 27px;
+    padding-top: 19px;
+    border-top: 1px solid #e1e6eb;
+    color: #7d8da1;
+    font-size: 0.74rem;
+}
+
+    .payfast-checkout-footer i {
+        margin-right: 4px;
+        color: #0f9d94;
+    }
+
+.footer-divider {
+    width: 1px;
+    height: 15px;
+    background: #e1e6eb;
+}
+/* =========================================
+   PENDING PAYMENT - BACKGROUND PROCESS
+   ========================================= */
+
+.payment-result-icon.pending {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+}
+
+    .payment-result-icon.pending i {
+        display: inline-block;
+        font-size: 2.5rem;
+        animation: hourglassRotate 2.5s ease-in-out infinite;
+        transform-origin: center;
+    }
+
+    /* Subtle background activity pulse */
+    .payment-result-icon.pending::before {
+        content: "";
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border: 2px solid currentColor;
+        border-radius: 50%;
+        opacity: 0;
+        animation: pendingPulse 2s ease-out infinite;
+    }
+
+@keyframes hourglassRotate {
+    0%, 35% {
+        transform: rotate(0deg);
+    }
+
+    50%, 85% {
+        transform: rotate(180deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes pendingPulse {
+    0% {
+        transform: scale(0.85);
+        opacity: 0.35;
+    }
+
+    100% {
+        transform: scale(1.65);
+        opacity: 0;
+    }
+}
+
+/* Respect accessibility preferences */
+@media (prefers-reduced-motion: reduce) {
+    .payment-result-icon.pending i,
+    .payment-result-icon.pending::before {
+        animation: none;
+    }
+}
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (min-width: 576px) {
+    .payfast-checkout-page {
+        padding: 45px 24px 60px;
+        align-items: center;
+    }
+
+    .payfast-checkout-card {
+        padding: 42px 40px;
+    }
+
+        .payfast-checkout-card h1 {
+            font-size: 1.9rem;
+        }
+
+    .payfast-checkout-description {
+        font-size: 0.95rem;
+    }
+
+    .payfast-redirect-countdown {
+        padding: 20px;
+    }
+}
+
+/* =========================================================
+   DESKTOP
+   ========================================================= */
+
+@media (min-width: 992px) {
+    .payfast-checkout-page {
+        padding: 55px 30px 70px;
+    }
+
+    .payfast-checkout-card {
+        padding: 48px 50px;
+    }
+}

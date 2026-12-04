@@ -1,11 +1,13 @@
 ﻿using MasCleaners.DataConnection;
 using MasCleaners.Interfaces;
 using MasCleaners.Models;
-
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 namespace MasCleaners.Repositories
 {
     public class UnitOfWork : IUnitOfWork
     {
+        private IDbContextTransaction? _transaction;
         public readonly SqlDbContext _dbContext;
 
         public IServiceCategory ServiceCategory { get; private set; }
@@ -28,6 +30,8 @@ namespace MasCleaners.Repositories
         public IInvoiceItem InvoiceItem { get; private set; }
         public IBookingRescheduleRequest BookingRescheduleRequest { get; private set; }
 
+        public IPayFastTransaction PayFastTransaction { get; private set; }
+
 
         public UnitOfWork(SqlDbContext dbContext)
         {
@@ -46,7 +50,36 @@ namespace MasCleaners.Repositories
             Invoice = new InvoiceRepository(_dbContext);
             InvoiceItem = new InvoiceItemRepository(_dbContext);
             BookingRescheduleRequest = new BookingRescheduleRequestRepository(_dbContext);
+            PayFastTransaction = new PayFastTransactionRepository(_dbContext);
         }
         Task IUnitOfWork.CommitAsync() => _dbContext.SaveChangesAsync();
-    }
+       
+
+      
+
+            public async Task BeginTransactionAsync()
+            {
+                _transaction = await _dbContext.Database.BeginTransactionAsync();
+            }
+
+            public async Task CommitTransactionAsync()
+            {
+                if (_transaction == null)
+                    return;
+
+                await _transaction.CommitAsync();
+                await _transaction.DisposeAsync();
+                _transaction = null;
+            }
+
+            public async Task RollbackTransactionAsync()
+            {
+                if (_transaction == null)
+                    return;
+
+                await _transaction.RollbackAsync();
+                await _transaction.DisposeAsync();
+                _transaction = null;
+            }
+     }
 }

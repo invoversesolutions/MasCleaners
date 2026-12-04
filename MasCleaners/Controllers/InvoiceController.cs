@@ -5,7 +5,11 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-
+using Syncfusion.DocIO;
+using Syncfusion.DocIO.DLS;
+//using Syncfusion.DocIORenderer;
+//using Syncfusion.Pdf;
+using System.Globalization;
 namespace MasCleaners.Controllers
 {
     [Authorize(Roles = StaticRoles.Role_Super + "," + StaticRoles.Role_Admin)]

@@ -12,7 +12,12 @@
 <section class="upcoming-page">
     <div class="upcoming-header">
         <div>
-            <span class="upcoming-eyebrow">YOUR BOOKINGS</span>
+            <a asp-controller="Account"
+               asp-action="Profile"
+               class="customer-bookings-back-link">
+                <i class="bi bi-arrow-left"></i>
+                My Account
+            </a>
             <h1>Upcoming Bookings</h1>
             <p>View your confirmed cleaning appointments and the services you've booked.</p>
         </div>

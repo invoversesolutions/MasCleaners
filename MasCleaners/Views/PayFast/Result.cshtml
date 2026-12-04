@@ -1,0 +1,124 @@
+﻿@section Styles {
+    <link rel="stylesheet"
+          href="~/css/payfast-result.css"
+          asp-append-version="true" />
+}
+@model MasCleaners.Models.PayFastTransaction
+
+@{
+    ViewData["Title"] = "Payment Result";
+
+    bool completed =
+        Model.Status == PayFastTransactionStatus.Completed;
+
+    bool cancelled = ViewBag.WasCancelled == true;
+}
+
+<div class="payment-result-page">
+    <div class="payment-result-container">
+
+        <div class="payment-result-card">
+
+            @if (completed)
+            {
+                <div class="payment-result-icon success">
+                    <i class="bi bi-check-lg"></i>
+                </div>
+
+                <span class="payment-result-label success-label">
+                    Payment successful
+                </span>
+
+                <h1>Payment Confirmed</h1>
+
+                <p class="payment-result-description">
+                    Your payment has been successfully verified.
+                    Thank you for choosing MAS Cleaners.
+                </p>
+            }
+            else if (cancelled)
+            {
+                <div class="payment-result-icon warning">
+                    <i class="bi bi-x-lg"></i>
+                </div>
+
+                <span class="payment-result-label warning-label">
+                    Payment cancelled
+                </span>
+
+                <h1>Payment Cancelled</h1>
+
+                <p class="payment-result-description">
+                    You cancelled or left the PayFast checkout.
+                    Your booking has not been marked as paid.
+                </p>
+            }
+            else
+            {
+          <div class="payment-result-icon pending">
+    <i class="bi bi-hourglass-split"></i>
+</div>
+
+                <span class="payment-result-label pending-label">
+                    Awaiting confirmation
+                </span>
+
+                <h1>Payment Processing</h1>
+
+                <p class="payment-result-description">
+                    We have not yet received confirmation from PayFast.
+                    Please allow a moment for the payment notification
+                    to arrive before trying again.
+                </p>
+            }
+
+            <div class="payment-result-divider"></div>
+
+            <div class="payment-result-details">
+                <div class="payment-detail-row">
+                    <span>Payment reference</span>
+                    <strong>@Model.PaymentReference</strong>
+                </div>
+
+                <div class="payment-detail-row">
+                    <span>Amount</span>
+                    <strong class="payment-amount">
+                        @Model.Amount.ToString(
+                            "C2",
+                            System.Globalization.CultureInfo.GetCultureInfo("en-ZA"))
+                    </strong>
+                </div>
+
+                <div class="payment-detail-row">
+                    <span>Booking number</span>
+                    <strong>#@Model.BookingId</strong>
+                </div>
+
+                <div class="payment-detail-row">
+                    <span>Payment status</span>
+
+                    <strong class="payment-status-text">
+                        @Model.Status
+                    </strong>
+                </div>
+            </div>
+
+            <div class="payment-result-actions">
+                <a asp-controller="Customer"
+                   asp-action="BookingDetails"
+                   asp-route-id="@Model.BookingId"
+                   class="payment-primary-btn">
+                    <i class="bi bi-arrow-left"></i>
+                    Return to Booking
+                </a>
+            </div>
+
+            <p class="payment-result-footer">
+                <i class="bi bi-shield-check"></i>
+                Secure payments powered by PayFast
+            </p>
+
+        </div>
+
+    </div>
+</div>

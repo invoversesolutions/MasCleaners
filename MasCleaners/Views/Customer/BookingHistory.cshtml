@@ -13,9 +13,19 @@
 <div class="customer-bookings-page">
     <header class="customer-bookings-header">
         <div>
-            <span class="customer-bookings-eyebrow">YOUR ACCOUNT</span>
+            <a asp-controller="Account"
+               asp-action="Profile"
+               class="customer-bookings-back-link">
+                <i class="bi bi-arrow-left"></i>
+                My Account
+            </a>
+
+            
             <h1>Booking History</h1>
-            <p>View your cleaning bookings, check their status, and review the services you requested.</p>
+            <p>
+                View your cleaning bookings, check their status,
+                and review the services you requested.
+            </p>
         </div>
 
         <a asp-controller="Cart"

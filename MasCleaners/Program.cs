@@ -1,3 +1,4 @@
+using MasCleaners.Configuration;
 using MasCleaners.DataConnection;
 using MasCleaners.Interfaces;
 using MasCleaners.Models;
@@ -5,10 +6,12 @@ using MasCleaners.Repositories;
 using MasCleaners.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Syncfusion.Licensing;
 
 var builder = WebApplication.CreateBuilder(args);
 
-
+SyncfusionLicenseProvider.RegisterLicense(builder.Configuration.GetSection("Syncfusion:Licensekey").Get<string>());
+builder.Services.Configure<PayFastSettings>(builder.Configuration.GetSection("PayFast"));
 // =========================================================
 // DATABASE
 // =========================================================
@@ -72,6 +75,7 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<CartService>();
+builder.Services.AddHttpClient<PayFastService>();
 
 var app = builder.Build();
 

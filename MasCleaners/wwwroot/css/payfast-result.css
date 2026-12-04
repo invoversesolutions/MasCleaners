@@ -1,0 +1,278 @@
+﻿
+/* =========================================================
+   MAS CLEANERS
+   PAYFAST PAYMENT RESULT
+   Mobile-first responsive styling
+   ========================================================= */
+
+.payment-result-page {
+    width: 100%;
+    min-height: 65vh;
+    padding: 28px 14px 48px;
+    background: #f6f8fa;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.payment-result-container {
+    width: 100%;
+    max-width: 620px;
+    margin: 0 auto;
+}
+
+.payment-result-card {
+    width: 100%;
+    padding: 28px 20px;
+    background: #ffffff;
+    border: 1px solid #e1e6eb;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(9, 43, 76, 0.06);
+    text-align: center;
+}
+
+/* =========================================================
+   STATUS ICON
+   ========================================================= */
+
+.payment-result-icon {
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+}
+
+    .payment-result-icon.success {
+        color: #0f9d94;
+        background: #e8f8f6;
+    }
+
+    .payment-result-icon.warning {
+        color: #c58b25;
+        background: #fff7e8;
+    }
+
+    .payment-result-icon.pending {
+        color: #526b88;
+        background: #edf2f7;
+    }
+
+/* =========================================================
+   STATUS LABEL
+   ========================================================= */
+
+.payment-result-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 12px;
+    margin-bottom: 14px;
+    border-radius: 30px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.success-label {
+    color: #07877f;
+    background: #e8f8f6;
+}
+
+.warning-label {
+    color: #986719;
+    background: #fff7e8;
+}
+
+.pending-label {
+    color: #526b88;
+    background: #edf2f7;
+}
+
+/* =========================================================
+   HEADING AND DESCRIPTION
+   ========================================================= */
+
+.payment-result-card h1 {
+    margin: 0 0 12px;
+    color: #092b4c;
+    font-size: 1.55rem;
+    font-weight: 750;
+    line-height: 1.3;
+}
+
+.payment-result-description {
+    max-width: 440px;
+    margin: 0 auto;
+    color: #7d8da1;
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+/* =========================================================
+   DIVIDER
+   ========================================================= */
+
+.payment-result-divider {
+    width: 100%;
+    height: 1px;
+    margin: 26px 0;
+    background: #e1e6eb;
+}
+
+/* =========================================================
+   PAYMENT DETAILS
+   ========================================================= */
+
+.payment-result-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    text-align: left;
+}
+
+.payment-detail-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 13px 0;
+    border-bottom: 1px solid #edf0f3;
+}
+
+    .payment-detail-row:last-child {
+        border-bottom: none;
+    }
+
+    .payment-detail-row span {
+        color: #7d8da1;
+        font-size: 0.78rem;
+        font-weight: 500;
+    }
+
+    .payment-detail-row strong {
+        color: #092b4c;
+        font-size: 0.88rem;
+        font-weight: 650;
+        overflow-wrap: anywhere;
+    }
+
+    .payment-detail-row .payment-amount {
+        color: #0f9d94;
+        font-size: 1.1rem;
+        font-weight: 750;
+    }
+
+.payment-status-text {
+    text-transform: capitalize;
+}
+
+/* =========================================================
+   ACTION BUTTON
+   ========================================================= */
+
+.payment-result-actions {
+    margin-top: 26px;
+}
+
+.payment-primary-btn {
+    width: 100%;
+    min-height: 48px;
+    padding: 13px 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    border: 1px solid #0f9d94;
+    border-radius: 10px;
+    background: #0f9d94;
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: 650;
+    text-decoration: none;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+    .payment-primary-btn:hover {
+        background: #07877f;
+        border-color: #07877f;
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    .payment-primary-btn:focus-visible {
+        outline: 3px solid rgba(15, 157, 148, 0.25);
+        outline-offset: 3px;
+    }
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+
+.payment-result-footer {
+    margin: 24px 0 0;
+    color: #7d8da1;
+    font-size: 0.76rem;
+}
+
+    .payment-result-footer i {
+        margin-right: 4px;
+        color: #0f9d94;
+    }
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (min-width: 576px) {
+    .payment-result-page {
+        padding: 45px 24px 60px;
+        align-items: center;
+    }
+
+    .payment-result-card {
+        padding: 42px 40px;
+    }
+
+        .payment-result-card h1 {
+            font-size: 1.85rem;
+        }
+
+    .payment-result-description {
+        font-size: 0.95rem;
+    }
+
+    .payment-detail-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+    }
+
+        .payment-detail-row strong {
+            text-align: right;
+            max-width: 65%;
+        }
+
+    .payment-primary-btn {
+        width: auto;
+        min-width: 220px;
+    }
+}
+
+/* =========================================================
+   DESKTOP
+   ========================================================= */
+
+@media (min-width: 992px) {
+    .payment-result-page {
+        padding: 55px 30px 70px;
+    }
+
+    .payment-result-card {
+        padding: 48px 50px;
+    }
+}

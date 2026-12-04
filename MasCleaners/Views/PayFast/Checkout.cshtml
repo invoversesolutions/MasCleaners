@@ -1,0 +1,163 @@
+﻿@model MasCleaners.ViewModels.PayFastCheckoutVM
+
+@{
+    ViewData["Title"] = "Secure Payment";
+    Layout = "_Layout";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/payfast-checkout.css"
+          asp-append-version="true" />
+}
+
+<div class="payfast-checkout-page">
+    <div class="payfast-checkout-container">
+
+        <div class="payfast-checkout-card">
+
+            <div class="payfast-checkout-logo">
+                <i class="bi bi-shield-lock-fill"></i>
+            </div>
+
+            <span class="payfast-checkout-label">
+                Secure payment gateway
+            </span>
+
+            <h1>You're almost there!</h1>
+
+            <p class="payfast-checkout-description">
+                You are being securely redirected to PayFast
+                to complete your MAS Cleaners booking payment.
+            </p>
+
+            <div class="payfast-redirect-countdown">
+
+                <div class="countdown-circle">
+                    <span id="countdownNumber">5</span>
+                </div>
+
+                <div class="countdown-information">
+                    <strong>Redirecting to PayFast</strong>
+
+                    <span id="countdownMessage">
+                        Your secure payment page will open in 5 seconds.
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="payfast-progress-track">
+                <div id="countdownProgress"
+                     class="payfast-progress-bar"></div>
+            </div>
+
+            <form id="payFastForm"
+                  action="@Model.ProcessUrl"
+                  method="post">
+
+                @foreach (var field in Model.Fields)
+                {
+                    <input type="hidden"
+                           name="@field.Key"
+                           value="@field.Value" />
+                }
+
+                <button type="submit"
+                        id="continuePayment"
+                        class="payfast-continue-btn">
+
+                    <i class="bi bi-lock-fill"></i>
+                    Continue to PayFast
+                    <i class="bi bi-arrow-right"></i>
+
+                </button>
+
+            </form>
+
+            <p class="payfast-checkout-note">
+                <i class="bi bi-info-circle"></i>
+                Do not close this page while your payment
+                is being prepared.
+            </p>
+
+            <div class="payfast-checkout-footer">
+                <span>
+                    <i class="bi bi-shield-check"></i>
+                    Secure checkout
+                </span>
+
+                <span class="footer-divider"></span>
+
+                <span>Powered by PayFast</span>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const form = document.getElementById("payFastForm");
+            const countdownNumber = document.getElementById("countdownNumber");
+            const countdownMessage = document.getElementById("countdownMessage");
+            const progressBar = document.getElementById("countdownProgress");
+
+            const redirectSeconds = 5;
+            let remainingSeconds = redirectSeconds;
+            let redirectStarted = false;
+
+            function redirectToPayFast() {
+
+                if (redirectStarted) return;
+
+                redirectStarted = true;
+
+                countdownNumber.textContent = "✓";
+                countdownMessage.textContent =
+                    "Connecting to PayFast securely...";
+
+                progressBar.style.width = "100%";
+
+                // Submit the form to PayFast.
+                form.submit();
+            }
+
+            // Visible countdown.
+            const countdownInterval = setInterval(function () {
+
+                remainingSeconds--;
+
+                countdownNumber.textContent = remainingSeconds;
+
+                countdownMessage.textContent =
+                    remainingSeconds > 0
+                        ? `Your secure payment page will open in ${remainingSeconds} seconds.`
+                        : "Connecting to PayFast securely...";
+
+                const progress =
+                    ((redirectSeconds - remainingSeconds) / redirectSeconds) * 100;
+
+                progressBar.style.width = progress + "%";
+
+                if (remainingSeconds <= 0) {
+                    clearInterval(countdownInterval);
+                    redirectToPayFast();
+                }
+
+            }, 1000);
+
+            // Manual submission is allowed.
+            form.addEventListener("submit", function () {
+                if (redirectStarted) return;
+
+                redirectStarted = true;
+                clearInterval(countdownInterval);
+            });
+
+        });
+    </script>
+}

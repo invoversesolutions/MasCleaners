@@ -163,6 +163,20 @@
                     </div>
 
                     <div class="booking-actions">
+
+                        @* PAYFAST - Only for unpaid or partially paid bookings *@
+                        @if (Model.PaymentStatus != PaymentStatus.Paid)
+                        {
+                            <a asp-controller="PayFast"
+                               asp-action="Initiate"
+                               asp-route-bookingId="@Model.Id"
+                               class="booking-action-payfast">
+
+                                <i class="bi bi-credit-card"></i>
+                                Pay with PayFast
+                            </a>
+                        }
+
                         <a asp-controller="Customer"
                            asp-action="RequestReschedule"
                            asp-route-id="@Model.Id"
@@ -171,13 +185,14 @@
                             Request Reschedule
                         </a>
 
-                       <a asp-controller="Customer"
-   asp-action="ConfirmCancelBooking"
-   asp-route-id="@Model.Id"
-   class="booking-action-cancel">
-    <i class="bi bi-x-circle"></i>
-    Cancel Booking
-</a>
+                        <a asp-controller="Customer"
+                           asp-action="ConfirmCancelBooking"
+                           asp-route-id="@Model.Id"
+                           class="booking-action-cancel">
+                            <i class="bi bi-x-circle"></i>
+                            Cancel Booking
+                        </a>
+
                     </div>
 
                     <p class="booking-action-note">
@@ -232,7 +247,19 @@
                     </p>
                 </div>
             </section>
+            @if (Model.PaymentStatus != PaymentStatus.Paid &&
+     Model.Status != BookingStatus.Cancelled &&
+     Model.Status != BookingStatus.Declined)
+            {
+                <a asp-controller="PayFast"
+                   asp-action="Initiate"
+                   asp-route-bookingId="@Model.Id"
+                   class="booking-action-payfast">
 
+                    <i class="bi bi-credit-card"></i>
+                    Pay with PayFast
+                </a>
+            }
             <a asp-controller="Customer"
                asp-action="BookingHistory"
                class="booking-history-link">

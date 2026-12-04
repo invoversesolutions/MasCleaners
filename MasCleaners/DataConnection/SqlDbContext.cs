@@ -30,6 +30,8 @@ namespace MasCleaners.DataConnection
         public DbSet<InvoiceItem> InvoiceItems { get; set; }
 
         public DbSet<BookingRescheduleRequest> BookingRescheduleRequests { get; set; }
+
+        public DbSet<PayFastTransaction> PayFastTransactions { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -178,10 +180,31 @@ namespace MasCleaners.DataConnection
                 entity.HasIndex(v => v.IsActive);
             });
             modelBuilder.Entity<BookingRescheduleRequest>()
-    .HasOne(x => x.Booking)
-    .WithMany()
-    .HasForeignKey(x => x.BookingId)
-    .OnDelete(DeleteBehavior.Restrict);
+            .HasOne(x => x.Booking)
+            .WithMany()
+            .HasForeignKey(x => x.BookingId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<PayFastTransaction>()
+            .HasIndex(x => x.PaymentReference)
+            .IsUnique();
+
+            modelBuilder.Entity<PayFastTransaction>()
+                .HasIndex(x => x.PayFastPaymentId)
+                .IsUnique()
+                .HasFilter("[PayFastPaymentId] IS NOT NULL");
+
+            modelBuilder.Entity<PayFastTransaction>()
+                .HasOne(x => x.Booking)
+                .WithMany()
+                .HasForeignKey(x => x.BookingId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<PayFastTransaction>()
+                .HasOne(x => x.Payment)
+                .WithOne()
+                .HasForeignKey<PayFastTransaction>(x => x.PaymentId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

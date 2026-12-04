@@ -83,28 +83,42 @@ namespace MasCleaners.Controllers
                         "Details", "Booking", new { id = booking.Id });
                 }
 
-                // Load persisted payments, not values submitted by the browser.
+                // ================================================
+                // LOAD EXISTING PAYMENTS
+                // ================================================
+
                 var existingPayments =
                     await _unitOfWork.Payment.GetAllAsync(
                         p => p.BookingId == booking.Id);
 
                 var amountPaid = existingPayments.Sum(p => p.Amount);
+
                 var outstandingBalance = booking.Total - amountPaid;
+
+                // ================================================
+                // BOOKING ALREADY FULLY PAID
+                // ================================================
 
                 if (outstandingBalance <= 0)
                 {
                     booking.PaymentStatus = PaymentStatus.Paid;
                     booking.UpdatedDate = DateTime.Now;
 
-                  await  _unitOfWork.Booking.UpdateAsync(booking);
+                    await _unitOfWork.Booking.UpdateAsync(booking);
                     await _unitOfWork.CommitAsync();
 
-                    TempData["ErrorMessage"] =
-                        "This booking has already been fully paid.";
+                    TempData["SuccessMessage"] =
+                        "This booking has already been fully paid. Opening its invoice.";
 
                     return RedirectToAction(
-                        "Details", "Booking", new { id = booking.Id });
+                        "FromBooking",
+                        "Invoice",
+                        new { bookingId = booking.Id });
                 }
+
+                // ================================================
+                // VALIDATE PAYMENT AMOUNT
+                // ================================================
 
                 if (model.Amount <= 0 ||
                     model.Amount > outstandingBalance)
@@ -116,23 +130,35 @@ namespace MasCleaners.Controllers
                         "Details", "Booking", new { id = booking.Id });
                 }
 
+                // ================================================
+                // CREATE PAYMENT
+                // ================================================
+
                 var payment = new Payment
                 {
                     BookingId = booking.Id,
                     Amount = model.Amount,
                     PaymentMethod = paymentMethod,
+
                     TransactionReference =
                         string.IsNullOrWhiteSpace(model.TransactionReference)
                             ? null
                             : model.TransactionReference.Trim(),
+
                     PaymentDate = model.PaymentDate.Date,
+
                     Notes = string.IsNullOrWhiteSpace(model.Notes)
                         ? null
                         : model.Notes.Trim(),
+
                     CreatedDate = DateTime.Now
                 };
 
-               await _unitOfWork.Payment.AddAsync(payment);
+                await _unitOfWork.Payment.AddAsync(payment);
+
+                // ================================================
+                // UPDATE BOOKING PAYMENT STATUS
+                // ================================================
 
                 var newTotalPaid = amountPaid + payment.Amount;
 
@@ -143,8 +169,9 @@ namespace MasCleaners.Controllers
 
                 booking.UpdatedDate = DateTime.Now;
 
-              await  _unitOfWork.Booking.UpdateAsync(booking);
+                await _unitOfWork.Booking.UpdateAsync(booking);
 
+                // Save payment and booking status together.
                 await _unitOfWork.CommitAsync();
 
                 _logger.LogInformation(
@@ -154,9 +181,32 @@ namespace MasCleaners.Controllers
                     paymentMethod,
                     booking.PaymentStatus);
 
+                // ================================================
+                // FULL PAYMENT: CREATE OR OPEN INVOICE
+                // ================================================
+
+                if (booking.PaymentStatus == PaymentStatus.Paid)
+                {
+                    TempData["SuccessMessage"] =
+                        $"Final payment of R {payment.Amount:N2} recorded successfully. Your invoice is ready.";
+
+                    return RedirectToAction(
+                        "FromBooking",
+                        "Invoice",
+                        new { bookingId = booking.Id });
+                }
+
+                // ================================================
+                // PARTIAL PAYMENT
+                // ================================================
+
+                var remainingBalance = Math.Max(
+                    0,
+                    booking.Total - newTotalPaid);
+
                 TempData["SuccessMessage"] =
                     $"Payment of R {payment.Amount:N2} recorded successfully. " +
-                    $"Outstanding balance: R {Math.Max(0, booking.Total - newTotalPaid):N2}.";
+                    $"Outstanding balance: R {remainingBalance:N2}.";
 
                 return RedirectToAction(
                     "Details", "Booking", new { id = booking.Id });
@@ -175,5 +225,7 @@ namespace MasCleaners.Controllers
                     "Details", "Booking", new { id = model.BookingId });
             }
         }
+
+
     }
 }

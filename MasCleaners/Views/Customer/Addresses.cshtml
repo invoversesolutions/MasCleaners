@@ -10,9 +10,12 @@
 
     <div class="mas-address-header">
         <div>
-            <span class="mas-address-eyebrow">
-                MY ACCOUNT
-            </span>
+            <a asp-controller="Account"
+               asp-action="Profile"
+               class="customer-bookings-back-link">
+                <i class="bi bi-arrow-left"></i>
+                My Account
+            </a>
 
             <h1>Saved Addresses</h1>
 
@@ -170,7 +173,7 @@
     }
 
     <div class="mas-address-back">
-        <a asp-controller="Customer" asp-action="Index">
+        <a asp-controller="Account" asp-action="Profile">
             <i class="bi bi-arrow-left"></i>
             Back to My Account
         </a>
