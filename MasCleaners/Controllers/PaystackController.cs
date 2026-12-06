@@ -779,7 +779,7 @@ namespace MasCleaners.Controllers
                         "Your payment has not been completed. Please contact MAS Cleaners if money was deducted.";
                 }
 
-                return RedirectToAction(nameof(Result), new { reference });
+                return RedirectToAction(nameof(NewResult), new { reference });
             }
             catch (Exception ex)
             {
@@ -1181,24 +1181,67 @@ namespace MasCleaners.Controllers
                 return false;
             }
 
+
             // Paystack must report a successful transaction.
             if (!string.Equals(
                 verified.Status,
                 "success",
                 StringComparison.OrdinalIgnoreCase))
             {
-                if (string.Equals(
-                    verified.Status,
-                    "failed",
-                    StringComparison.OrdinalIgnoreCase))
-                {
-                    transaction.Status = PaystackTransactionStatus.Failed;
-                    transaction.FailureReason =
-                        verified.GatewayResponse ?? "Paystack payment failed.";
+                var gatewayStatus = verified.Status?.Trim().ToLowerInvariant();
 
-                    await _unitOfWork.PaystackTransaction.UpdateAsync(transaction);
-                    await _unitOfWork.CommitAsync();
+                switch (gatewayStatus)
+                {
+                    case "failed":
+                        transaction.Status = PaystackTransactionStatus.Failed;
+                        transaction.FailureReason =
+                            verified.GatewayResponse ?? "Paystack payment failed.";
+
+                        _logger.LogWarning(
+                            "Paystack payment failed. Reference: {Reference}, Response: {Response}",
+                            transaction.Reference,
+                            verified.GatewayResponse);
+
+                        break;
+
+                    case "abandoned":
+                    case "cancelled":
+                    case "canceled":
+                        transaction.Status = PaystackTransactionStatus.Cancelled;
+                        transaction.FailureReason =
+                            "The customer cancelled or abandoned the Paystack checkout.";
+
+                        _logger.LogInformation(
+                            "Paystack payment was abandoned or cancelled. Reference: {Reference}",
+                            transaction.Reference);
+
+                        break;
+
+                    case "pending":
+                    case "ongoing":
+                        // Leave the transaction pending.
+                        transaction.FailureReason =
+                            "Payment is awaiting confirmation from Paystack.";
+
+                        _logger.LogInformation(
+                            "Paystack payment is still pending. Reference: {Reference}",
+                            transaction.Reference);
+
+                        break;
+
+                    default:
+                        // Unknown gateway statuses must not be treated as successful
+                        // or incorrectly classified as cancelled.
+                        _logger.LogWarning(
+                            "Unrecognised Paystack status {Status} for reference {Reference}",
+                            verified.Status,
+                            transaction.Reference);
+
+                        break;
                 }
+
+                await _unitOfWork.PaystackTransaction.UpdateAsync(transaction);
+                await _unitOfWork.CommitAsync();
 
                 return false;
             }
@@ -1415,5 +1458,28 @@ namespace MasCleaners.Controllers
 
             return View(transaction);
         }
+        // =====================================================
+        // PAYMENT RESULT
+        // =====================================================
+
+        [AllowAnonymous]
+        [HttpGet]
+        public async Task<IActionResult> NewResult(string reference)
+        {
+            if (string.IsNullOrWhiteSpace(reference))
+                return BadRequest();
+
+            var transaction =
+                await _unitOfWork.PaystackTransaction.GetAsync(
+                    x => x.Reference == reference,
+                    "Booking");
+
+            if (transaction == null)
+                return NotFound();
+
+            return View(transaction);
+        }
+
+
     }
 }

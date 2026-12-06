@@ -289,7 +289,33 @@
     color: #b42318;
     font-size: 11px;
 }
+.login-recovery-links {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
 
+    .login-recovery-links a {
+        color: #07877f;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+        .login-recovery-links a:hover {
+            color: #092b4c;
+            text-decoration: underline;
+        }
+
+@media (max-width: 420px) {
+    .login-recovery-links {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
 @media (max-width: 575.98px) {
     .mas-login-page {
         min-height: auto;

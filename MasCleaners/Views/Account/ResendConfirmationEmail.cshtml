@@ -1,0 +1,64 @@
+﻿@model MasCleaners.ViewModels.Account.ResendConfirmationEmailVM
+
+@{
+    ViewData["Title"] = "Resend Email Confirmation";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account/recovery-shared.css" asp-append-version="true" />
+}
+
+<div class="recovery-page">
+    <div class="recovery-container">
+        <div class="recovery-card">
+
+            <div class="recovery-icon">
+                <i class="bi bi-envelope-paper"></i>
+            </div>
+
+            <h1 class="recovery-heading">Confirm your email</h1>
+
+            <p class="recovery-description">
+                Haven't received your confirmation email?
+                Enter your registered email address and we'll send
+                you another confirmation link.
+            </p>
+
+            <form asp-action="ResendConfirmationEmail" method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="recovery-validation-summary"></div>
+
+                <div class="recovery-form-group">
+                    <label asp-for="Email" class="recovery-label">
+                        Email Address
+                    </label>
+
+                    <input asp-for="Email"
+                           class="recovery-input"
+                           placeholder="Enter your registered email"
+                           autocomplete="email" />
+
+                    <span asp-validation-for="Email"
+                          class="recovery-validation"></span>
+                </div>
+
+                <button type="submit" class="recovery-submit">
+                    Resend Confirmation Email
+                    <i class="bi bi-send"></i>
+                </button>
+
+            </form>
+
+            <div class="recovery-footer">
+                Already confirmed your email?
+                <a asp-action="Login">Sign in</a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -3,6 +3,7 @@ using MasCleaners.Interfaces.Email;
 using MasCleaners.Models;
 using MasCleaners.Services;
 using MasCleaners.ViewModels;
+using MasCleaners.ViewModels.Account;
 using MasCleaners.ViewModels.Customer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Cors.Infrastructure;
@@ -540,7 +541,249 @@ namespace MasCleaners.Controllers
         // ======================================================
         // LOGOUT - POST
         // ======================================================
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult ResendConfirmationEmail()
+        {
+            return View(new ResendConfirmationEmailVM());
+        }
 
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResendConfirmationEmail(
+            ResendConfirmationEmailVM model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var email = model.Email.Trim();
+
+            var user = await _userManager.FindByEmailAsync(email);
+
+            // Only send a confirmation email if the account exists
+            // and the email address has not yet been confirmed.
+            if (user != null && !user.EmailConfirmed)
+            {
+                try
+                {
+                    var token = await _userManager
+                        .GenerateEmailConfirmationTokenAsync(user);
+
+                    var encodedToken = WebEncoders.Base64UrlEncode(
+                        Encoding.UTF8.GetBytes(token));
+
+                    var confirmationUrl = Url.Action(
+                        nameof(ConfirmEmail),
+                        "Account",
+                        new
+                        {
+                            userId = user.Id,
+                            token = encodedToken
+                        },
+                        Request.Scheme);
+
+                    if (!string.IsNullOrWhiteSpace(confirmationUrl))
+                    {
+                        await _accountEmailService.SendEmailConfirmationAsync(
+                            user.Email!,
+                            confirmationUrl);
+
+                        _logger.LogInformation(
+                            "Confirmation email resent to user {UserId}.",
+                            user.Id);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(
+                        ex,
+                        "Failed to resend confirmation email.");
+                }
+            }
+
+            return RedirectToAction(
+                nameof(ResendConfirmationEmailConfirmation));
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult ResendConfirmationEmailConfirmation()
+        {
+            return View();
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult ForgotPassword()
+        {
+            return View(new ForgotPasswordVM());
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotPassword(ForgotPasswordVM model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var email = model.Email.Trim();
+
+            var user = await _userManager.FindByEmailAsync(email);
+
+            // Only eligible, confirmed accounts receive reset instructions.
+            if (user != null && user.EmailConfirmed)
+            {
+                try
+                {
+                    var token = await _userManager
+                        .GeneratePasswordResetTokenAsync(user);
+
+                    var encodedToken = WebEncoders.Base64UrlEncode(
+                        Encoding.UTF8.GetBytes(token));
+
+                    var resetUrl = Url.Action(
+                        nameof(ResetPassword),
+                        "Account",
+                        new
+                        {
+                            email = user.Email,
+                            token = encodedToken
+                        },
+                        Request.Scheme);
+
+                    if (!string.IsNullOrWhiteSpace(resetUrl))
+                    {
+                        await _accountEmailService.SendPasswordResetAsync(
+                            user.Email!,
+                            resetUrl);
+
+                        _logger.LogInformation(
+                            "Password reset email sent to user {UserId}.",
+                            user.Id);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(
+                        ex,
+                        "Failed to send password reset email.");
+                }
+            }
+
+            return RedirectToAction(nameof(ForgotPasswordConfirmation));
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult ForgotPasswordConfirmation()
+        {
+            return View();
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult ResetPassword(string email, string token)
+        {
+            if (string.IsNullOrWhiteSpace(email) ||
+                string.IsNullOrWhiteSpace(token))
+            {
+                return RedirectToAction(nameof(ForgotPassword));
+            }
+
+            try
+            {
+                var decodedToken = Encoding.UTF8.GetString(
+                    WebEncoders.Base64UrlDecode(token));
+
+                var model = new ResetPasswordVM
+                {
+                    Email = email,
+                    Token = decodedToken
+                };
+
+                return View(model);
+            }
+            catch (FormatException ex)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "Invalid password reset token format.");
+
+                return RedirectToAction(nameof(ForgotPassword));
+            }
+        }
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(
+    ResetPasswordVM model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await _userManager.FindByEmailAsync(
+                model.Email.Trim());
+
+            if (user == null)
+            {
+                return RedirectToAction(
+                    nameof(ResetPasswordConfirmation));
+            }
+
+            var result = await _userManager.ResetPasswordAsync(
+                user,
+                model.Token,
+                model.Password);
+
+            if (result.Succeeded)
+            {
+                _logger.LogInformation(
+                    "Password successfully reset for user {UserId}.",
+                    user.Id);
+
+                // Optionally send a password-changed notification.
+                try
+                {
+                    var customerName = user.UserName ?? user.Email ?? "Customer";
+
+                    await _accountEmailService.SendPasswordChangedNotificationAsync(
+                        user.Email!,
+                        customerName);
+                }
+                catch (Exception ex)
+                {
+                    // Password reset has already succeeded.
+                    // An email notification failure must not undo it.
+                    _logger.LogError(
+                        ex,
+                        "Password reset succeeded but notification email failed.");
+                }
+
+                return RedirectToAction(
+                    nameof(ResetPasswordConfirmation));
+            }
+
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    error.Description);
+            }
+
+            return View(model);
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult ResetPasswordConfirmation()
+        {
+            return View();
+        }
+        // ======================================================
+        // LOGOUT - POST
+        // ======================================================
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()

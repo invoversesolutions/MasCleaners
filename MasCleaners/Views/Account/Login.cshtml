@@ -85,11 +85,17 @@
                     <span>Remember me</span>
                 </label>
 
-                <a asp-controller="Account"
-                   asp-action="ForgotPassword"
-                   class="mas-forgot-link">
-                    Forgot password?
-                </a>
+                <div class="login-recovery-links">
+                    <a asp-controller="Account"
+                       asp-action="ForgotPassword">
+                        Forgot password?
+                    </a>
+
+                    <a asp-controller="Account"
+                       asp-action="ResendConfirmationEmail">
+                        Resend confirmation email
+                    </a>
+                </div>
             </div>
 
             <button type="submit" class="mas-login-button">

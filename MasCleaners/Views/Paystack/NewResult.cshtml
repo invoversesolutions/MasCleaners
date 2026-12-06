@@ -1,0 +1,263 @@
+﻿@model MasCleaners.Models.PaystackTransaction
+
+
+@{
+    ViewData["Title"] = "Payment Result";
+    Layout = "_Layout";
+
+    var isCompleted =
+        Model.Status == PaystackTransactionStatus.Completed;
+
+    var isCancelled =
+        Model.Status == PaystackTransactionStatus.Cancelled;
+
+    var isFailed =
+        Model.Status == PaystackTransactionStatus.Failed;
+
+    var isUnsuccessful = isFailed || isCancelled;
+
+    var isPending = !isCompleted && !isUnsuccessful;
+
+    var statusClass = isCompleted
+        ? "success"
+        : isUnsuccessful
+            ? "failed"
+            : "pending";
+
+    var statusIcon = isCompleted
+        ? "bi-check-lg"
+        : isUnsuccessful
+            ? "bi-x-lg"
+            : "bi-hourglass-split";
+
+    var heading = isCompleted
+        ? "Payment Successful"
+        : isCancelled
+            ? "Payment Cancelled"
+            : isFailed
+                ? "Payment Failed"
+                : "Payment Confirmation Pending";
+
+    var description = isCompleted
+        ? "Your payment has been successfully received and recorded."
+        : isCancelled
+            ? "You cancelled or abandoned the payment process. Your booking has not been marked as paid. You can try again whenever you are ready."
+            : isFailed
+                ? "Your payment could not be completed. Please try again or contact MAS Cleaners if money was deducted."
+                : "We are waiting for confirmation from Paystack. Please do not make another payment while this transaction is being checked.";
+
+    var callbackUrl = Url.Action(
+        "NewBookingCallback",
+        "Paystack",
+        new { reference = Model.Reference }
+    );
+
+    var resultMessage =
+        TempData["PaymentMessage"] ??
+        TempData["Error"] ??
+        TempData["Success"];
+}
+
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/paystack-result.css"
+          asp-append-version="true" />
+}
+
+<main class="paystack-result-page">
+    <div class="paystack-result-container">
+
+        <section class="paystack-result-card">
+
+            <div class="paystack-result-icon @statusClass">
+                <i class="bi @statusIcon"></i>
+            </div>
+
+            <span class="paystack-result-eyebrow">
+                MAS CLEANERS PAYMENT
+            </span>
+
+            <h1>@heading</h1>
+
+            <p class="paystack-result-description">
+                @description
+            </p>
+
+            @if (isPending)
+            {
+                <div class="paystack-processing-message">
+                    <span class="processing-dot"></span>
+                    <span>Checking payment confirmation</span>
+                </div>
+            }
+
+            <div class="paystack-result-divider"></div>
+
+            <div class="paystack-result-details">
+
+                <div class="paystack-detail-row">
+                    <span>Payment reference</span>
+                    <strong class="reference-value">
+                        @Model.Reference
+                    </strong>
+                </div>
+
+                <div class="paystack-detail-row">
+                    <span>Booking reference</span>
+                    <strong>
+                        @(Model.Booking?.BookingReference ?? $"Booking #{Model.BookingId}")
+                    </strong>
+                </div>
+
+                <div class="paystack-detail-row">
+                    <span>Amount</span>
+                    <strong class="paystack-amount">
+                        @Model.Amount.ToString(
+                            "C2",
+                            System.Globalization.CultureInfo.GetCultureInfo("en-ZA"))
+                    </strong>
+                </div>
+
+                <div class="paystack-detail-row">
+                    <span>Payment method</span>
+                    <strong>Paystack</strong>
+                </div>
+
+                <div class="paystack-detail-row">
+                    <span>Date initiated</span>
+                    <strong>
+                        @Model.CreatedDate.ToLocalTime().ToString("dd MMM yyyy, HH:mm")
+                    </strong>
+                </div>
+
+                <div class="paystack-detail-row">
+                    <span>Payment status</span>
+                    <strong class="paystack-status-text @statusClass">
+                        @Model.Status
+                    </strong>
+                </div>
+
+                @if (isCompleted && Model.CompletedDate.HasValue)
+                {
+                    <div class="paystack-detail-row">
+                        <span>Completed on</span>
+                        <strong>
+                            @Model.CompletedDate.Value.ToLocalTime().ToString("dd MMM yyyy, HH:mm")
+                        </strong>
+                    </div>
+                }
+
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(TempData["PaymentMessage"]?.ToString()))
+            {
+                <div class="paystack-result-notice">
+                    @TempData["PaymentMessage"]
+                </div>
+            }
+
+            <div class="paystack-result-actions">
+
+                @if (isCompleted)
+                {
+                    <a asp-controller="Customer"
+                       asp-action="BookingDetails"
+                       asp-route-id="@Model.BookingId"
+                       class="paystack-primary-btn">
+                        View Booking
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                }
+                else if (isFailed)
+                {
+                    <a asp-controller="Paystack"
+                       asp-action="Initiate"
+                       asp-route-bookingId="@Model.BookingId"
+                       class="paystack-primary-btn">
+                        Try Payment Again
+                        <i class="bi bi-arrow-repeat"></i>
+                    </a>
+
+                    <a asp-controller="Customer"
+                       asp-action="BookingDetails"
+                       asp-route-id="@Model.BookingId"
+                       class="paystack-secondary-btn">
+                        Back to Booking
+                    </a>
+                }
+                else
+                {
+                    <a href="@callbackUrl"
+                       class="paystack-primary-btn"
+                       id="checkPaymentStatus">
+                        <i class="bi bi-arrow-clockwise"></i>
+                        Check Payment Status
+                    </a>
+
+                    <a asp-controller="Customer"
+                       asp-action="BookingDetails"
+                       asp-route-id="@Model.BookingId"
+                       class="paystack-secondary-btn">
+                        Back to Booking
+                    </a>
+                }
+
+            </div>
+
+            <div class="paystack-result-footer">
+                <i class="bi bi-shield-check"></i>
+                Secure payment processing by Paystack
+            </div>
+
+        </section>
+
+        <p class="paystack-brand-footer">
+     
+
+    </div>
+</main>
+
+@section Scripts {
+    @if (isPending)
+    {
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+
+                const callbackUrl = @Html.Raw(
+                                System.Text.Json.JsonSerializer.Serialize(callbackUrl)
+                        );
+
+                const checkButton =
+                    document.getElementById("checkPaymentStatus");
+
+                let checkingPayment = false;
+
+                function checkPayment() {
+                    if (checkingPayment) return;
+
+                    checkingPayment = true;
+
+                    if (checkButton) {
+                        checkButton.style.pointerEvents = "none";
+                        checkButton.style.opacity = "0.6";
+                        checkButton.innerHTML =
+                            '<i class="bi bi-arrow-repeat"></i> Checking payment...';
+                    }
+
+                    window.location.href = callbackUrl;
+                }
+
+                if (checkButton) {
+                    checkButton.addEventListener("click", function (event) {
+                        event.preventDefault();
+                        checkPayment();
+                    });
+                }
+
+                // Automatically verify again after 10 seconds.
+                setTimeout(checkPayment, 10000);
+            });
+        </script>
+    }
+}
