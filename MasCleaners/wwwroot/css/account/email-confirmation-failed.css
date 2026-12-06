@@ -1,0 +1,113 @@
+﻿
+.email-failed-page {
+    min-height: 75vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 16px;
+    background: #f6f8fa;
+}
+
+.email-failed-card {
+    width: 100%;
+    max-width: 520px;
+    padding: 35px 24px;
+    border: 1px solid #e1e6eb;
+    border-radius: 16px;
+    background: #fff;
+    text-align: center;
+    box-shadow: 0 12px 35px rgba(9, 43, 76, .06);
+}
+
+.email-failed-icon {
+    width: 78px;
+    height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    border-radius: 50%;
+    background: #fff5e9;
+    color: #d97706;
+    font-size: 36px;
+}
+
+.email-failed-eyebrow {
+    color: #d97706;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+}
+
+.email-failed-card h1 {
+    margin: 12px 0;
+    color: #092b4c;
+    font-size: 28px;
+    font-weight: 750;
+}
+
+.email-failed-card > p {
+    color: #526b88;
+    line-height: 1.7;
+}
+
+.email-failed-information {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    margin: 24px 0;
+    border-radius: 10px;
+    background: #f6f8fa;
+    color: #526b88;
+    font-size: 13px;
+    line-height: 1.6;
+    text-align: left;
+}
+
+    .email-failed-information i {
+        color: #0f9d94;
+        font-size: 19px;
+    }
+
+.email-failed-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 20px;
+    border-radius: 10px;
+    background: #0f9d94;
+    color: #fff;
+    font-weight: 650;
+    text-decoration: none;
+    transition: background .2s ease;
+}
+
+    .email-failed-button:hover {
+        background: #07877f;
+        color: #fff;
+    }
+
+.email-failed-secondary {
+    display: inline-block;
+    margin-top: 20px;
+    color: #526b88;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+    .email-failed-secondary:hover {
+        color: #0f9d94;
+    }
+
+@media (min-width: 576px) {
+    .email-failed-card {
+        padding: 45px;
+    }
+
+        .email-failed-card h1 {
+            font-size: 32px;
+        }
+}

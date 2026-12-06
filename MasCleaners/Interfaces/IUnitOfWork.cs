@@ -22,6 +22,7 @@
         public IInvoiceItem InvoiceItem { get; }
         public IBookingRescheduleRequest BookingRescheduleRequest { get; }
         public IPayFastTransaction PayFastTransaction { get; }
+        public IPaystackTransaction PaystackTransaction { get; }
 
         Task CommitAsync();
         Task BeginTransactionAsync();

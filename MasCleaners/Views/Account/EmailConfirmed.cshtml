@@ -1,0 +1,45 @@
+﻿
+@{
+    ViewData["Title"] = "Email Confirmed";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account/email-confirmed.css" asp-append-version="true" />
+}
+
+<div class="email-result-page">
+    <div class="email-result-card">
+
+        <div class="email-result-icon">
+            <i class="bi bi-check-lg"></i>
+        </div>
+
+        <span class="email-result-eyebrow">VERIFICATION SUCCESSFUL</span>
+
+        <h1>Email confirmed!</h1>
+
+        <p>
+            Your email address has been successfully verified.
+            Your MAS Cleaners account is now ready to use.
+        </p>
+
+        <div class="email-result-benefit">
+            <i class="bi bi-shield-check"></i>
+            <span>Your account email is verified and secure.</span>
+        </div>
+
+        <a asp-controller="Account"
+           asp-action="Login"
+           class="email-result-button">
+            Sign In to Your Account
+            <i class="bi bi-arrow-right"></i>
+        </a>
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="email-result-secondary">
+            Return to Home
+        </a>
+
+    </div>
+</div>

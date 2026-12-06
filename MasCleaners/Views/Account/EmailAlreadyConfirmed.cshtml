@@ -1,0 +1,40 @@
+﻿
+@{
+    ViewData["Title"] = "Email Already Confirmed";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account/email-already-confirmed.css" asp-append-version="true" />
+}
+
+<div class="email-already-page">
+    <div class="email-already-card">
+
+        <div class="email-already-icon">
+            <i class="bi bi-patch-check"></i>
+        </div>
+
+        <span class="email-already-eyebrow">ACCOUNT VERIFIED</span>
+
+        <h1>You're already verified</h1>
+
+        <p>
+            Your MAS Cleaners email address has already been confirmed.
+            There is nothing else you need to do.
+        </p>
+
+        <a asp-controller="Account"
+           asp-action="Login"
+           class="email-already-button">
+            Continue to Sign In
+            <i class="bi bi-arrow-right"></i>
+        </a>
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="email-already-secondary">
+            Back to Home
+        </a>
+
+    </div>
+</div>

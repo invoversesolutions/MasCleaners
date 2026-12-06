@@ -1,0 +1,47 @@
+﻿
+@{
+    ViewData["Title"] = "Email Confirmation Failed";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account/email-confirmation-failed.css" asp-append-version="true" />
+}
+
+<div class="email-failed-page">
+    <div class="email-failed-card">
+
+        <div class="email-failed-icon">
+            <i class="bi bi-exclamation-triangle"></i>
+        </div>
+
+        <span class="email-failed-eyebrow">VERIFICATION UNSUCCESSFUL</span>
+
+        <h1>We couldn't verify your email</h1>
+
+        <p>
+            The confirmation link may have expired, already been used,
+            or is no longer valid.
+        </p>
+
+        <div class="email-failed-information">
+            <i class="bi bi-info-circle"></i>
+            <span>
+                You can request another confirmation email to complete your registration.
+            </span>
+        </div>
+
+        <a asp-controller="Account"
+           asp-action="ResendConfirmationEmail"
+           class="email-failed-button">
+            Resend Confirmation Email
+            <i class="bi bi-arrow-right"></i>
+        </a>
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="email-failed-secondary">
+            Return to Home
+        </a>
+
+    </div>
+</div>

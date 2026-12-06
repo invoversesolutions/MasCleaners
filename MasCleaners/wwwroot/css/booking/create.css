@@ -1060,6 +1060,76 @@ select.booking-input {
         text-decoration: underline;
     }
 
+/* =========================================
+   MAS CLEANERS - PAYSTACK BOOKING BUTTON
+========================================= */
+
+.booking-submit-paystack {
+    width: 100%;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 14px 22px;
+    background: linear-gradient(135deg, #0f9d94, #07877f);
+    color: #ffffff;
+    border: 1px solid #07877f;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    box-shadow: 0 5px 14px rgba(15, 157, 148, 0.18);
+    transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+    .booking-submit-paystack i {
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .booking-submit-paystack:hover {
+        background: linear-gradient(135deg, #07877f, #066e68);
+        box-shadow: 0 7px 18px rgba(15, 157, 148, 0.25);
+        transform: translateY(-2px);
+        color: #ffffff;
+    }
+
+    .booking-submit-paystack:active {
+        transform: translateY(0);
+        box-shadow: 0 3px 8px rgba(15, 157, 148, 0.16);
+    }
+
+    .booking-submit-paystack:focus-visible {
+        outline: 3px solid rgba(15, 157, 148, 0.3);
+        outline-offset: 3px;
+    }
+
+    .booking-submit-paystack:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+.booking-submit-paystack {
+    text-decoration: none;
+}
+
+/* Mobile adjustments */
+@media (max-width: 576px) {
+    .booking-submit-paystack {
+        min-height: 52px;
+        padding: 13px 16px;
+        gap: 9px;
+        font-size: 14px;
+    }
+
+        .booking-submit-paystack i {
+            font-size: 17px;
+        }
+}
+
 /* =========================================================
    RESPONSIVE: LAPTOP AND TABLET
 ========================================================= */

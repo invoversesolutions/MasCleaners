@@ -31,6 +31,7 @@ namespace MasCleaners.Repositories
         public IBookingRescheduleRequest BookingRescheduleRequest { get; private set; }
 
         public IPayFastTransaction PayFastTransaction { get; private set; }
+        public IPaystackTransaction PaystackTransaction { get; private set; }
 
 
         public UnitOfWork(SqlDbContext dbContext)
@@ -51,6 +52,7 @@ namespace MasCleaners.Repositories
             InvoiceItem = new InvoiceItemRepository(_dbContext);
             BookingRescheduleRequest = new BookingRescheduleRequestRepository(_dbContext);
             PayFastTransaction = new PayFastTransactionRepository(_dbContext);
+            PaystackTransaction = new PaystackTransactionRepository(_dbContext);
         }
         Task IUnitOfWork.CommitAsync() => _dbContext.SaveChangesAsync();
        

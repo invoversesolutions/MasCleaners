@@ -1,9 +1,11 @@
 using MasCleaners.Configuration;
 using MasCleaners.DataConnection;
 using MasCleaners.Interfaces;
+using MasCleaners.Interfaces.Email;
 using MasCleaners.Models;
 using MasCleaners.Repositories;
 using MasCleaners.Services;
+using MasCleaners.Services.Email;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Syncfusion.Licensing;
@@ -12,6 +14,10 @@ var builder = WebApplication.CreateBuilder(args);
 
 SyncfusionLicenseProvider.RegisterLicense(builder.Configuration.GetSection("Syncfusion:Licensekey").Get<string>());
 builder.Services.Configure<PayFastSettings>(builder.Configuration.GetSection("PayFast"));
+builder.Services.Configure<PaystackSettings>(builder.Configuration.GetSection("Paystack"));
+builder.Services.Configure<EmailConfig>(builder.Configuration.GetSection("EmailConfig"));
+
+
 // =========================================================
 // DATABASE
 // =========================================================
@@ -40,7 +46,7 @@ builder.Services
         options.User.RequireUniqueEmail = true;
 
         // Sign-in settings
-        options.SignIn.RequireConfirmedAccount = false;
+        options.SignIn.RequireConfirmedAccount = true;
     })
     .AddEntityFrameworkStores<SqlDbContext>()
     .AddDefaultTokenProviders();
@@ -76,7 +82,10 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<CartService>();
 builder.Services.AddHttpClient<PayFastService>();
-
+builder.Services.AddHttpClient<PaystackService>();
+builder.Services.AddScoped<IInvoiceService, InvoiceService>();
+builder.Services.AddScoped<IAccountEmailService, AccountEmailService>();
+builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 var app = builder.Build();
 
 

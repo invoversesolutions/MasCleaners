@@ -534,6 +534,80 @@
         color: #fff;
         transform: translateY(-2px);
     }
+/* Paystack payment button */
+.booking-action-paystack {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 13px 20px;
+    border: 1px solid #0f9d94;
+    border-radius: 12px;
+    background: #0f9d94;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.25s ease;
+    cursor: pointer;
+}
+
+    .booking-action-paystack i {
+        font-size: 17px;
+    }
+
+    .booking-action-paystack:hover {
+        background: #07877f;
+        border-color: #07877f;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 14px rgba(15, 157, 148, 0.22);
+    }
+
+    .booking-action-paystack:focus-visible {
+        outline: 3px solid rgba(15, 157, 148, 0.3);
+        outline-offset: 3px;
+    }
+
+/* PayFast button */
+.booking-action-payfast {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 13px 20px;
+    border: 1px solid #092b4c;
+    border-radius: 12px;
+    background: #092b4c;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.25s ease;
+}
+
+    .booking-action-payfast:hover {
+        background: #103a5e;
+        border-color: #103a5e;
+        color: #ffffff;
+        transform: translateY(-2px);
+    }
+
+/* Mobile-first spacing */
+.booking-action-paystack,
+.booking-action-payfast {
+    margin-bottom: 10px;
+}
+
+@media (min-width: 576px) {
+    .booking-action-paystack,
+    .booking-action-payfast {
+        width: auto;
+        min-width: 190px;
+    }
+}
 @media (max-width: 1000px) {
     .booking-details-layout {
         grid-template-columns: minmax(0, 1fr) 270px;

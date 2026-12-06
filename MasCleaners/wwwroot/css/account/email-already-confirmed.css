@@ -1,0 +1,95 @@
+﻿
+.email-already-page {
+    min-height: 75vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 16px;
+    background: #f6f8fa;
+}
+
+.email-already-card {
+    width: 100%;
+    max-width: 520px;
+    padding: 35px 24px;
+    border: 1px solid #e1e6eb;
+    border-radius: 16px;
+    background: #fff;
+    text-align: center;
+    box-shadow: 0 12px 35px rgba(9, 43, 76, .06);
+}
+
+.email-already-icon {
+    width: 78px;
+    height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    border-radius: 50%;
+    background: #e8f8f6;
+    color: #0f9d94;
+    font-size: 36px;
+}
+
+.email-already-eyebrow {
+    color: #0f9d94;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+}
+
+.email-already-card h1 {
+    margin: 12px 0;
+    color: #092b4c;
+    font-size: 29px;
+    font-weight: 750;
+}
+
+.email-already-card > p {
+    margin-bottom: 25px;
+    color: #526b88;
+    line-height: 1.7;
+}
+
+.email-already-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 20px;
+    border-radius: 10px;
+    background: #0f9d94;
+    color: #fff;
+    font-weight: 650;
+    text-decoration: none;
+    transition: background .2s ease;
+}
+
+    .email-already-button:hover {
+        background: #07877f;
+        color: #fff;
+    }
+
+.email-already-secondary {
+    display: inline-block;
+    margin-top: 20px;
+    color: #526b88;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+    .email-already-secondary:hover {
+        color: #0f9d94;
+    }
+
+@media (min-width: 576px) {
+    .email-already-card {
+        padding: 45px;
+    }
+
+        .email-already-card h1 {
+            font-size: 33px;
+        }
+}

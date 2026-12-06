@@ -1,0 +1,59 @@
+﻿
+@{
+    ViewData["Title"] = "Confirm Your Email";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account/registration-confirmation.css" asp-append-version="true" />
+}
+
+<div class="account-notice-page">
+    <div class="account-notice-card">
+
+        <div class="account-notice-icon">
+            <i class="bi bi-envelope-check"></i>
+        </div>
+
+        <span class="account-notice-eyebrow">ACCOUNT REGISTRATION</span>
+
+        <h1>Check your inbox</h1>
+
+        <p class="account-notice-description">
+            Thank you for joining MAS Cleaners!
+            Before you can sign in, we need to verify your email address.
+        </p>
+
+        @if (ViewBag.Email != null)
+        {
+            <div class="account-email-display">
+                <i class="bi bi-envelope"></i>
+                <span>@ViewBag.Email</span>
+            </div>
+        }
+
+        <div class="account-notice-information">
+            <i class="bi bi-info-circle"></i>
+            <p>
+                We've attempted to send you an email containing a confirmation link.
+                Please check your inbox and spam folder.
+            </p>
+        </div>
+
+        <p class="account-notice-small">
+            Once your email is confirmed, you can sign in to your account.
+        </p>
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="account-notice-button">
+            Back to Home
+            <i class="bi bi-arrow-right"></i>
+        </a>
+
+        <div class="account-notice-footer">
+            Need assistance?
+            <a href="mailto:info@mascleaners.co.za">Contact our support team</a>
+        </div>
+
+    </div>
+</div>

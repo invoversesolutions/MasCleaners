@@ -247,19 +247,29 @@
                     </p>
                 </div>
             </section>
-            @if (Model.PaymentStatus != PaymentStatus.Paid &&
-     Model.Status != BookingStatus.Cancelled &&
-     Model.Status != BookingStatus.Declined)
-            {
-                <a asp-controller="PayFast"
-                   asp-action="Initiate"
-                   asp-route-bookingId="@Model.Id"
-                   class="booking-action-payfast">
+   @if (Model.PaymentStatus != PaymentStatus.Paid &&
+     Model.PaymentStatus != PaymentStatus.NotRequired &&
+     Model.Status == BookingStatus.Confirmed)
+{
+    <a asp-controller="Paystack"
+       asp-action="Initiate"
+       asp-route-bookingId="@Model.Id"
+       class="booking-action-paystack">
 
-                    <i class="bi bi-credit-card"></i>
-                    Pay with PayFast
-                </a>
-            }
+        <i class="bi bi-credit-card"></i>
+        Pay with Paystack
+    </a>
+
+    <a asp-controller="PayFast"
+       asp-action="Initiate"
+       asp-route-bookingId="@Model.Id"
+       class="booking-action-payfast">
+
+        <i class="bi bi-credit-card-2-front"></i>
+        Pay with PayFast
+    </a>
+}
+
             <a asp-controller="Customer"
                asp-action="BookingHistory"
                class="booking-history-link">

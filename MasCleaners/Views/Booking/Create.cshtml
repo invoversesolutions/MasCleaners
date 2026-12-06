@@ -710,13 +710,20 @@
                             are needed.
                         </p>
                     </div>
+                    <button type="submit"
+                            formaction="@Url.Action("InitiateNewBooking", "Paystack")"
+                            formmethod="post"
+                            class="booking-submit-paystack">
 
-
+                        <i class="bi bi-credit-card"></i>
+                        Submit & Pay Now
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
                     <button type="submit"
                             class="booking-submit-button">
 
                         <i class="bi bi-calendar-check"></i>
-                        Submit Booking
+                        Submit & Pay Later
                         <i class="bi bi-arrow-right"></i>
                     </button>
 

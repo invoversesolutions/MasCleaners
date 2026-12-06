@@ -1,4 +1,5 @@
 ﻿using MasCleaners.DataConnection;
+using MasCleaners.Interfaces.Email;
 using MasCleaners.Models;
 using MasCleaners.Services;
 using MasCleaners.ViewModels;
@@ -7,7 +8,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Pages;
+using System.Text;
 
 namespace MasCleaners.Controllers
 {
@@ -22,18 +26,20 @@ namespace MasCleaners.Controllers
         private readonly SqlDbContext _context;
         private readonly ILogger<AccountController> _logger;
         private readonly CartService _cartService;
+        private readonly IAccountEmailService _accountEmailService;
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
             SqlDbContext context,
-            ILogger<AccountController> logger,CartService cartService)
+            ILogger<AccountController> logger,CartService cartService, IAccountEmailService accountEmailService)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _context = context;
             _logger = logger;
             _cartService = cartService;
+            _accountEmailService = accountEmailService;
         }
         // ======================================================
         // LOGIN - GET
@@ -134,9 +140,18 @@ namespace MasCleaners.Controllers
 
                 if (result.IsNotAllowed)
                 {
-                    ModelState.AddModelError(
-                        string.Empty,
-                        "Sign-in is not currently permitted for this account.");
+                    if (!user.EmailConfirmed)
+                    {
+                        ModelState.AddModelError(
+                            string.Empty,
+                            "Please confirm your email address before signing in.");
+                    }
+                    else
+                    {
+                        ModelState.AddModelError(
+                            string.Empty,
+                            "Sign-in is not currently permitted for this account.");
+                    }
 
                     return View(model);
                 }
@@ -368,25 +383,79 @@ namespace MasCleaners.Controllers
                 // ----------------------------------------------
 
                 await transaction.CommitAsync();
+                // ==============================================
+                // REGISTRATION COMPLETED
+                // ==============================================
 
                 _logger.LogInformation(
                     "Customer account registered successfully: {Email}.",
                     email);
 
-                // ----------------------------------------------
-                // SIGN IN
-                // ----------------------------------------------
+                // ==============================================
+                // MIGRATE GUEST CART
+                // ==============================================
 
-                // Email is not confirmed yet, so the normal
-                // Identity confirmation policy can be enforced
-                // when email confirmation is implemented.
-                await _signInManager.SignInAsync(
-                    user,
-                    isPersistent: false);
+                await _cartService.MigrateGuestCartAsync(
+                    user.Id,
+                    Request,
+                    Response);
 
-                await _cartService.MigrateGuestCartAsync(user.Id, Request, Response);
+                // ==============================================
+                // GENERATE EMAIL CONFIRMATION TOKEN
+                // ==============================================
 
-                return RedirectToAction("Index", "Home");
+                var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+
+                var encodedToken = WebEncoders.Base64UrlEncode(
+                    Encoding.UTF8.GetBytes(token));
+
+                // ==============================================
+                // GENERATE CONFIRMATION URL
+                // ==============================================
+
+                var confirmationUrl = Url.Action(
+                    nameof(ConfirmEmail),
+                    "Account",
+                    new
+                    {
+                        userId = user.Id,
+                        token = encodedToken
+                    },
+                    Request.Scheme);
+
+                // ==============================================
+                // SEND CONFIRMATION EMAIL
+                // ==============================================
+
+                if (!string.IsNullOrWhiteSpace(confirmationUrl))
+                {
+                    try
+                    {
+                        await _accountEmailService.SendEmailConfirmationAsync(
+                            email,
+                            confirmationUrl);
+
+                        _logger.LogInformation(
+                            "Email confirmation message sent for {Email}.",
+                            email);
+                    }
+                    catch (Exception emailEx)
+                    {
+                        // Registration must remain successful even if SMTP is unavailable.
+                        _logger.LogError(
+                            emailEx,
+                            "Customer registered, but confirmation email could not be sent to {Email}.",
+                            email);
+                    }
+                }
+
+                // ==============================================
+                // REDIRECT TO EMAIL CONFIRMATION NOTICE
+                // ==============================================
+
+                TempData["RegistrationEmail"] = email;
+
+                return RedirectToAction(nameof(RegistrationConfirmation));
             }
             catch (Exception ex)
             {
@@ -402,6 +471,70 @@ namespace MasCleaners.Controllers
                     "We could not complete your registration. Please try again.");
 
                 return View(model);
+            }
+        }
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult RegistrationConfirmation()
+        {
+            ViewBag.Email = TempData["RegistrationEmail"];
+
+            return View();
+        }
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<IActionResult> ConfirmEmail(string userId,string token)
+        {
+            if (string.IsNullOrWhiteSpace(userId) ||
+                string.IsNullOrWhiteSpace(token))
+            {
+                return BadRequest("Invalid email confirmation link.");
+            }
+
+            var user = await _userManager.FindByIdAsync(userId);
+
+            if (user == null)
+            {
+                return View("EmailConfirmationFailed");
+            }
+
+            if (user.EmailConfirmed)
+            {
+                return View("EmailAlreadyConfirmed");
+            }
+
+            try
+            {
+                var decodedToken = Encoding.UTF8.GetString(
+                    WebEncoders.Base64UrlDecode(token));
+
+                var result = await _userManager.ConfirmEmailAsync(
+                    user,
+                    decodedToken);
+
+                if (result.Succeeded)
+                {
+                    _logger.LogInformation(
+                        "Email address successfully confirmed for user {UserId}.",
+                        user.Id);
+
+                    return View("EmailConfirmed");
+                }
+
+                _logger.LogWarning(
+                    "Email confirmation failed for user {UserId}.",
+                    user.Id);
+
+                return View("EmailConfirmationFailed");
+            }
+            catch (FormatException ex)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "Invalid email confirmation token format for user {UserId}.",
+                    user.Id);
+
+                return View("EmailConfirmationFailed");
             }
         }
         // ======================================================
