@@ -1,4 +1,5 @@
 ﻿using MasCleaners.Interfaces;
+using MasCleaners.Interfaces.Email;
 using MasCleaners.Models;
 using MasCleaners.ViewModels;
 using MasCleaners.ViewModels.Booking;
@@ -15,16 +16,16 @@ namespace MasCleaners.Controllers
         // =========================================================
 
         private readonly ILogger<BookingController> _logger;
+        private readonly IBookingEmailService _bookingEmailService;
         private readonly IUnitOfWork _unitOfWork;
 
         private const string CartCookieName = "MAS_CART";
 
-        public BookingController(
-            ILogger<BookingController> logger,
-            IUnitOfWork unitOfWork)
+        public BookingController(ILogger<BookingController> logger,IUnitOfWork unitOfWork,IBookingEmailService bookingEmailService)
         {
             _logger = logger;
             _unitOfWork = unitOfWork;
+            _bookingEmailService = bookingEmailService;
         }
 
 
@@ -249,7 +250,7 @@ namespace MasCleaners.Controllers
                     await _unitOfWork.Customer.GetAsync(
                         x => x.ApplicationUserId == userId
                              && x.IsActive,
-                        includeProperties: "Addresses");
+                 includeProperties: "Addresses,ApplicationUser");
 
                 if (customer == null)
                 {
@@ -470,6 +471,7 @@ namespace MasCleaners.Controllers
                             .ToUpperInvariant(),
 
                     CustomerId = customer.Id,
+                    Customer = customer,
 
                     BookingDate = model.BookingDate!.Value.Date,
 
@@ -601,6 +603,38 @@ namespace MasCleaners.Controllers
                 cart.IsActive = false;
 
                 await _unitOfWork.CommitAsync();
+
+                // =================================================
+                // SEND BOOKING RECEIVED EMAIL
+                // =================================================
+
+                var customerEmail = customer.ApplicationUser?.Email;
+
+                if (!string.IsNullOrWhiteSpace(customerEmail))
+                {
+                    try
+                    {
+                        await _bookingEmailService.SendBookingReceivedAsync(
+                            booking,
+                            customerEmail);
+                    }
+                    catch (Exception emailEx)
+                    {
+                        // Email failure must not undo a successful booking.
+                        _logger.LogError(
+                            emailEx,
+                            "Booking {BookingReference} was created, " +
+                            "but the received email could not be sent.",
+                            booking.BookingReference);
+                    }
+                }
+                else
+                {
+                    _logger.LogWarning(
+                        "Booking {BookingReference} was created, " +
+                        "but the customer has no email address.",
+                        booking.BookingReference);
+                }
 
                 _logger.LogInformation(
                     "Booking {BookingReference} created successfully " +
@@ -1114,8 +1148,7 @@ namespace MasCleaners.Controllers
                 _logger.LogInformation(
                     "Admin approval requested for BookingId {BookingId}.", id);
 
-                var booking = await _unitOfWork.Booking.GetAsync(
-                    b => b.Id == id);
+                var booking = await _unitOfWork.Booking.GetAsync(b => b.Id == id,includeProperties:"Customer,Customer.ApplicationUser,BookingItems");
 
                 if (booking == null)
                 {
@@ -1137,6 +1170,38 @@ namespace MasCleaners.Controllers
                await _unitOfWork.Booking.UpdateAsync(booking);
                 await _unitOfWork.CommitAsync();
 
+                // =================================================
+                // SEND BOOKING CONFIRMED EMAIL
+                // =================================================
+
+                var customerEmail = booking.Customer?.ApplicationUser?.Email;
+
+                if (!string.IsNullOrWhiteSpace(customerEmail))
+                {
+                    try
+                    {
+                        await _bookingEmailService.SendBookingConfirmedAsync(
+                            booking,
+                            customerEmail);
+                    }
+                    catch (Exception emailEx)
+                    {
+                        // Approval has already succeeded.
+                        // Never reverse booking confirmation because of SMTP failure.
+                        _logger.LogError(
+                            emailEx,
+                            "Booking {BookingReference} was confirmed, " +
+                            "but the confirmation email could not be sent.",
+                            booking.BookingReference);
+                    }
+                }
+                else
+                {
+                    _logger.LogWarning(
+                        "Booking {BookingReference} was confirmed, " +
+                        "but the customer email address could not be found.",
+                        booking.BookingReference);
+                }
                 _logger.LogInformation(
                     "Booking {BookingId} was approved and confirmed.", id);
 

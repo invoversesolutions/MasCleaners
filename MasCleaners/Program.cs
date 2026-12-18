@@ -85,6 +85,7 @@ builder.Services.AddHttpClient<PayFastService>();
 builder.Services.AddHttpClient<PaystackService>();
 builder.Services.AddScoped<IInvoiceService, InvoiceService>();
 builder.Services.AddScoped<IAccountEmailService, AccountEmailService>();
+builder.Services.AddScoped<IBookingEmailService, BookingEmailService>();
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 var app = builder.Build();
 
